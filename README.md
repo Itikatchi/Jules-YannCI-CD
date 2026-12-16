@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 # tlc-api
 
 API de la plateforme TLC : catalogue des plans d'abonnement et calcul de devis.
@@ -32,4 +32,3 @@ pytest --cov=app
 | POST | /api/quote | Devis : `{"plan": "team", "seats": 12, "billing": "yearly"}` |
 =======
 # Jules-YannCI-CD
->>>>>>> 87ccd98 (Initial commit)
