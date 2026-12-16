@@ -1,0 +1,21 @@
+info:
+  name: post_quote
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8000/api/quote
+  body:
+    type: json
+    data: |-
+      {"plan": "team",
+      "seats": 12, "billing": "yearly"}
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
