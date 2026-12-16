@@ -17,9 +17,11 @@ def test_devis_annuel_applique_la_remise():
     q = compute_quote("team", 12, billing="yearly")
     assert q.yearly_total == 918.0
 
+
 def test_devis_annuel_30siege_plan_edu():
     q = compute_quote("edu", 30, billing="yearly")
     assert q.yearly_total == 1224.0
+
 
 def test_devis_arrondi_au_centime():
     q = compute_quote("enterprise", 7, billing="yearly")
