@@ -6,7 +6,7 @@ import sys
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from app.pricing import PLANS, QuoteError, compute_quote, PROMO_CODES, apply_promo
+from app.pricing import PLANS, PROMO_CODES, QuoteError, apply_promo, compute_quote
 
 APP_VERSION = os.environ.get("APP_VERSION", "dev")
 APP_ENV = os.environ.get("APP_ENV", "local")
