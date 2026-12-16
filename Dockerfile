@@ -1,4 +1,4 @@
-FROM python:3.12-slim AS builder
+FROM python:3.15-slim AS builder
 WORKDIR /build
 COPY requirements.txt .
 RUN python -m venv /opt/venv \
@@ -6,7 +6,7 @@ RUN python -m venv /opt/venv \
     && /opt/venv/bin/pip install --no-cache-dir -r requirements.txt
 
 # Étape 2 : image finale, sans pip ni outils de construction
-FROM python:3.12-slim
+FROM python:3.15-slim
 ARG APP_VERSION=dev
 ENV APP_VERSION=${APP_VERSION} \
     PATH="/opt/venv/bin:${PATH}" \
