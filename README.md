@@ -31,4 +31,5 @@ pytest --cov=app
 | GET | /api/plans/{code} | Détail d'un plan |
 | POST | /api/quote | Devis : `{"plan": "team", "seats": 12, "billing": "yearly"}` |
 =======
-# Jules-YannCI-CD
+
+[![CI](https://github.com/Itikatchi/Jules-YannCI-CD/actions/workflows/ci.yml/badge.svg)](https://github.com/Itikatchi/Jules-YannCI-CD/actions/workflows/ci.yml)
