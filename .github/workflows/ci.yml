@@ -44,6 +44,7 @@ jobs:
               name: rapport-python-${{ matrix.python }}
               uses: actions/upload-artifact@v6
               with:
+                name: rapport-python-${{ matrix.python }}
                 path: |
                     ./coverage.xml
                     ./rapport-tests.xml
