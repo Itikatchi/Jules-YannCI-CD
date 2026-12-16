@@ -6,7 +6,7 @@ import sys
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from app.pricing import PLANS, PROMO_CODES, QuoteError, apply_promo, compute_quote
+from app.pricing import PLANS, QuoteError, compute_quote, PROMO_CODES, apply_promo
 
 APP_VERSION = os.environ.get("APP_VERSION", "dev")
 APP_ENV = os.environ.get("APP_ENV", "local")
@@ -18,7 +18,7 @@ class QuoteRequest(BaseModel):
     plan: str = Field(examples=["team"])
     seats: int = Field(ge=1, examples=[12])
     billing: str = Field(default="monthly", examples=["yearly"])
-    promo: str | None = Field (default = None, exemples = ["LANCEMENT10"])
+    promo: str | None = Field(default=None, exemples=["LANCEMENT10"])
 
 
 @app.get("/")
@@ -42,6 +42,7 @@ def get_plan(code: str) -> dict:
     if plan is None:
         raise HTTPException(status_code=404, detail=f"plan inconnu : {code}")
     return plan
+
 
 @app.get("/api/promos")
 def list_promos() -> list[dict]:
@@ -68,6 +69,5 @@ def quote(req: QuoteRequest) -> dict:
         "billing": q.billing,
         "monthly_total": q.monthly_total,
         "yearly_total": q.yearly_total,
-        "promo": req.promo
+        "promo": req.promo,
     }
-
