@@ -19,9 +19,9 @@ jobs:
     uses: ./.github/workflows/deploy.yml
     with:
       environment:
-        image: ghcr.io/${{ github.repository }},
+        image: ghcr.io/${{ github.repository }}
         image_tag: ${{ needs.build.outputs.image_tag }}
-        port: ${{ inputs.environment == 'production' && 8080 || 8081 }}.
+        port: ${{ inputs.environment == 'production' && 8080 || 8081 }}
       permissions:
         contents: read
         packages: read
