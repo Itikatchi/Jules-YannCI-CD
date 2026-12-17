@@ -54,3 +54,5 @@ jobs:
                 IMAGE_TAG: ${{ inputs.image_tag }}
                 ENVIRONMENT: ${{ inputs.environment }}
               run: bash deploy/deploy.sh "$ENVIRONMENT" "$IMAGE" "$IMAGE_TAG"
+            - name: Resumé markdown
+              run: echo environnement\:"$ENVIRONMENT" >> "$GITHUB_STEP_SUMMARY"
