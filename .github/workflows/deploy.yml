@@ -1,0 +1,55 @@
+name: Déployer une image
+on:
+    workflow_call:
+      inputs:
+        environment:
+            description: "Environnement GitHub cible (staging ou production)"
+            required: true
+            type: string
+        image:
+            description: "Nom complet de l'image, sans le tag"
+            required: true
+            type: string
+        image_tag:
+            description: "Tag de l'image à déployer"
+            required: true
+            type: string
+        port:
+            description: "Port public de l'environnement sur l'hôte"
+            required: true
+            type: number
+
+
+permissions:
+    contents: read
+    packages: read
+
+
+jobs:
+    deploy:
+        name: ${{ inputs.environment }} - ${{ inputs.image_tag }}
+        runs-on: [self-hosted, tlc]
+        environment:
+            name: ${{ inputs.environment }}
+            url: http://localhost:${{ inputs.port }}/docs
+        timeout-minutes: 10
+        concurrency:
+            group: deploy-${{ inputs.environment }}
+            cancel-in-progress: false
+        defaults:
+            run:
+                shell: bash
+        steps:
+            - uses: actions/checkout@v6
+              with:
+                clean: false
+            - name: Connexion au registre
+              env:
+                TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                GH_USER: ${{ github.actor }}
+              run: echo "$TOKEN" | docker login ghcr.io -u "$GH_USER" --password-stdin
+            - name: Déploiement blue/green et test de fumée
+              env:
+                IMAGE: ${{ inputs.image }}
+                IMAGE_TAG: ${{ inputs.image_tag }}
+              run: bash deploy/deploy.sh production "$IMAGE" "$IMAGE_TAG"
