@@ -111,67 +111,67 @@ jobs:
                 cache-from: type=gha
                 cache-to: type=gha,mode=max
 
-    deploy-staging:
-        name: Déploiement staging
-        needs: build
-        if: github.ref == 'refs/heads/main'
-        runs-on: [self-hosted, tlc]
-        environment:
-            name: staging
-            url: http://localhost:8081/docs
-        permissions:
-            contents: read
-            packages: read
-        defaults:
-            run:
-                shell: bash
-        steps:
-            - uses: actions/checkout@v6
-            - name: Connexion au registre
-              env:
-                TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                GH_USER: ${{ github.actor }}
-              run: echo "$TOKEN" | docker login ghcr.io -u "$GH_USER" --password-stdin
-            - name: Mise à jour du service
-              env:
-                IMAGE: ${{ needs.build.outputs.image }}
-                IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
-              run: |
-                docker compose -f compose.staging.yml pull
-                docker compose -f compose.staging.yml up -d --remove-orphans
-            - name: Test de fumée
-              run: |
-                for _ in $(seq 1 15); do
-                curl -fsS http://localhost:8081/health > health.json && break
-                sleep 2
-                done
-                cat health.json
-                deployed=$(grep -o '"version":"[^"]*"' health.json | cut -d '"' -f 4)
-                [[ "$deployed" == "${{ needs.build.outputs.image_tag }}" ]]
+    # deploy-staging:
+    #     name: Déploiement staging
+    #     needs: build
+    #     if: github.ref == 'refs/heads/main'
+    #     runs-on: [self-hosted, tlc]
+    #     environment:
+    #         name: staging
+    #         url: http://localhost:8081/docs
+    #     permissions:
+    #         contents: read
+    #         packages: read
+    #     defaults:
+    #         run:
+    #             shell: bash
+    #     steps:
+    #         - uses: actions/checkout@v6
+    #         - name: Connexion au registre
+    #           env:
+    #             TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    #             GH_USER: ${{ github.actor }}
+    #           run: echo "$TOKEN" | docker login ghcr.io -u "$GH_USER" --password-stdin
+    #         - name: Mise à jour du service
+    #           env:
+    #             IMAGE: ${{ needs.build.outputs.image }}
+    #             IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
+    #           run: |
+    #             docker compose -f compose.staging.yml pull
+    #             docker compose -f compose.staging.yml up -d --remove-orphans
+    #         - name: Test de fumée
+    #           run: |
+    #             for _ in $(seq 1 15); do
+    #             curl -fsS http://localhost:8081/health > health.json && break
+    #             sleep 2
+    #             done
+    #             cat health.json
+    #             deployed=$(grep -o '"version":"[^"]*"' health.json | cut -d '"' -f 4)
+    #             [[ "$deployed" == "${{ needs.build.outputs.image_tag }}" ]]
 
-    deploy-production:
-        name: Déploiement production
-        needs: build
-        if: startsWith(github.ref, 'refs/tags/v')
-        runs-on: [self-hosted, tlc]
-        environment:
-            name: production
-            url: http://localhost:8080/docs
-        permissions:
-            contents: read
-            packages: read
-        defaults:
-            run:
-                shell: bash
-        steps:
-            - uses: actions/checkout@v6
-              with:
-                clean: false
-            - name: Connexion au registre
-              env:
-                TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                GH_USER: ${{ github.actor }}
-              run: echo "$TOKEN" | docker login ghcr.io -u "$GH_USER" --password-stdin
+    # deploy-production:
+    #     name: Déploiement production
+    #     needs: build
+    #     if: startsWith(github.ref, 'refs/tags/v')
+    #     runs-on: [self-hosted, tlc]
+    #     environment:
+    #         name: production
+    #         url: http://localhost:8080/docs
+    #     permissions:
+    #         contents: read
+    #         packages: read
+    #     defaults:
+    #         run:
+    #             shell: bash
+    #     steps:
+    #         - uses: actions/checkout@v6
+    #           with:
+    #             clean: false
+    #         - name: Connexion au registre
+    #           env:
+    #             TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    #             GH_USER: ${{ github.actor }}
+    #           run: echo "$TOKEN" | docker login ghcr.io -u "$GH_USER" --password-stdin
             # - name: Mise à jour du service
             #   env:
             #     IMAGE: ${{ needs.build.outputs.image }}
@@ -188,8 +188,31 @@ jobs:
             #     cat health.json
             #     deployed=$(grep -o '"version":"[^"]*"' health.json | cut -d '"' -f 4)
             #     [[ "$deployed" == "${{ needs.build.outputs.image_tag }}" ]]
-            - name: Déploiement blue/green et test de fumée
-              env:
-                IMAGE: ${{ needs.build.outputs.image }}
-                IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
-              run: bash deploy/deploy.sh production "$IMAGE" "$IMAGE_TAG"
+
+    deploy-staging:
+      name: Déploiement staging
+      needs: build
+      if: github.ref == 'refs/heads/main'
+      uses: ./.github/workflows/deploy.yml
+      with:
+        environment: staging
+        image: ${{ needs.build.outputs.image }}
+        image_tag: ${{ needs.build.outputs.image_tag }}
+        port: 8081
+      permissions:
+        contents: read
+        packages: read
+
+    deploy-production:
+      name: Déploiement prodution
+      needs: build
+      if: startsWith(github.ref, 'refs/tags/v')
+      uses: ./.github/workflows/deploy.yml
+      with:
+        environment: production
+        image: ${{ needs.build.outputs.image }}
+        image_tag: ${{ needs.build.outputs.image_tag }}
+        port: 8080
+      permissions:
+        contents: read
+        packages: read
