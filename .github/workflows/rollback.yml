@@ -1,6 +1,6 @@
 name: rollback
 on:
-  workflow_call:
+  workflow_dispatch:
     inputs:
       environment:
         description: "Environnement GitHub cible (staging ou production)"
