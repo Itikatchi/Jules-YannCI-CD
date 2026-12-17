@@ -165,24 +165,31 @@ jobs:
                 shell: bash
         steps:
             - uses: actions/checkout@v6
+              with:
+                clean: false
             - name: Connexion au registre
               env:
                 TOKEN: ${{ secrets.GITHUB_TOKEN }}
                 GH_USER: ${{ github.actor }}
               run: echo "$TOKEN" | docker login ghcr.io -u "$GH_USER" --password-stdin
-            - name: Mise à jour du service
+            # - name: Mise à jour du service
+            #   env:
+            #     IMAGE: ${{ needs.build.outputs.image }}
+            #     IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
+            #   run: |
+            #     docker compose -f compose.production.yml pull
+            #     docker compose -f compose.production.yml up -d --remove-orphans
+            # - name: Test de fumée
+            #   run: |
+            #     for _ in $(seq 1 15); do
+            #     curl -fsS http://localhost:8080/health > health.json && break
+            #     sleep 2
+            #     done
+            #     cat health.json
+            #     deployed=$(grep -o '"version":"[^"]*"' health.json | cut -d '"' -f 4)
+            #     [[ "$deployed" == "${{ needs.build.outputs.image_tag }}" ]]
+            - name: Déploiement blue/green et test de fumée
               env:
                 IMAGE: ${{ needs.build.outputs.image }}
                 IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
-              run: |
-                docker compose -f compose.production.yml pull
-                docker compose -f compose.production.yml up -d --remove-orphans
-            - name: Test de fumée
-              run: |
-                for _ in $(seq 1 15); do
-                curl -fsS http://localhost:8080/health > health.json && break
-                sleep 2
-                done
-                cat health.json
-                deployed=$(grep -o '"version":"[^"]*"' health.json | cut -d '"' -f 4)
-                [[ "$deployed" == "${{ needs.build.outputs.image_tag }}" ]]
+              run: bash deploy/deploy.sh production "$IMAGE" "$IMAGE_TAG"
