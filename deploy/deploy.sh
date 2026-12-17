@@ -28,8 +28,6 @@ if [[ "$ENVIRONMENT" == "staging" ]]; then
     [[ "$PULL" == "1" ]] && docker compose -f compose.staging.yml pull
     docker compose -f compose.staging.yml up -d --remove-orphans
     wait_for_version "http://localhost:8081/health" "$TAG"
-    ation et déploiement continus - Étape 3 - Staging, production approuvée, déploiement sans coupure
-    ORT - TLC - 2026-2027 Page 10 / 11
     exit 0
 fi
 # ---- production : blue/green
