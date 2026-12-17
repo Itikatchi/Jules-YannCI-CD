@@ -1,0 +1,27 @@
+name: rollback
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: "Environnement GitHub cible (staging ou production)"
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+      image_tag:
+        description: "Tag de l'image"
+        required: true
+        type: string
+
+jobs:
+  deploy:
+  uses: ./.github/workflows/deploy.yml
+  with:
+    environment:
+      image: ghcr.io/${{ github.repository }},
+      image_tag: ${{ needs.build.outputs.image_tag }}
+      port: ${{ inputs.environment == 'production' && 8080 || 8081 }}.
+    permissions:
+      contents: read
+      packages: read
