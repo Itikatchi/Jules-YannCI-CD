@@ -1,9 +1,29 @@
 name: tlc-production
 services:
-  api:
-    image: ${IMAGE:-ghcr.io/tlc-lyon/tlc-api}:${IMAGE_TAG:-latest}
-    container_name: tlc-api-production
+  proxy:
+    image: nginx:1.27-alpine
+    container_name: tlc-proxy
+    ports:
+    - "8080:80"
+    volumes:
+    - ./proxy/nginx.conf:/etc/nginx/nginx.conf:ro
+    - ./proxy/active.conf:/etc/nginx/conf.d/active.conf:ro
+    depends_on:
+    - api-blue
+    - api-green
+  api-blue:
+    image: ${IMAGE:-ghcr.io/tlc-lyon/tlc-api}:${TAG_BLUE:-latest}
+    container_name: tlc-api-blue
     environment:
       APP_ENV: production
+      APP_COLOR: blue
     ports:
-    - "8080:8000"
+    - "8082:8000"
+  api-green:
+    image: ${IMAGE:-ghcr.io/tlc-lyon/tlc-api}:${TAG_GREEN:-latest}
+    container_name: tlc-api-green
+    environment:
+      APP_ENV: production
+      APP_COLOR: green
+    ports:
+    - "8083:8000"
