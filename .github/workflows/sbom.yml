@@ -1,0 +1,40 @@
+name: Créer le SBOM
+on:
+    workflow_call:
+      inputs:
+        image_tag:
+            description: "Tag de l'image à déployer"
+            required: true
+            type: string
+
+    workflow_dispatch:
+      inputs:
+        image_tag:
+            description: "Tag de l'image"
+            required: true
+            type: string
+            default: latest
+
+
+permissions:
+    contents: read
+    packages: read
+
+jobs:
+    sbom:
+        runs-on: ubuntu-latest
+        name: SBOM
+        steps:
+          - name: Nom de l image minuscule
+            id: minuscule
+            run: |
+              repo=$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')
+              echo "image=ghcr.io/${repo}" >> "$GITHUB_OUTPUT"
+          - uses: anchore/sbom-action@v0
+            with:
+              image: <${{ steps.minuscule.outputs.image }}>:<${{ inputs.image_tag }}>
+              registry-username: ${{ github.actor }}
+              registry-password: ${{ secrets.GITHUB_TOKEN}}
+              format: spdx-json
+              output-file: sbom-${{github.repository}}-${{ inputs.image_tag }}.spdx.json
+              artifact-name: sbom-${{github.repository}}-${{ inputs.image_tag }}.spdx.json
