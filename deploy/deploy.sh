@@ -44,11 +44,11 @@ touch .env
 grep -q '^TAG_BLUE=' .env || echo "TAG_BLUE=$TAG" >> .env
 grep -q '^TAG_GREEN=' .env || echo "TAG_GREEN=$TAG" >> .env
 active=$(grep -o 'api-[a-z]*' proxy/active.conf | head -1 | cut -d- -f2) # blue ou green
-if [[$active == "blue"]] then
-    inactive="green"; 
+if [["$active" == "blue"]]; then
+    inactive=green; 
     port=8083;
 else
-    inactive="blue";
+    inactive=blue;
     port=8082;
 fi
 # à compléter : en déduire la couleur inactive et son port hôte (blue : 8082, green : 8083)
