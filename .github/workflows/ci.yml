@@ -110,3 +110,41 @@ jobs:
                 build-args: APP_VERSION=${{ steps.vars.outputs.image_tag }}
                 cache-from: type=gha
                 cache-to: type=gha,mode=max
+
+    deploy-staging:
+        name: Déploiement staging
+        needs: build
+        if: github.ref == 'refs/heads/main'
+        runs-on: [self-hosted, tlc]
+        environment:
+            name: staging
+            url: http://localhost:8081/docs
+        permissions:
+            contents: read
+            packages: read
+        defaults:
+            run:
+                shell: bash
+        steps:
+            - uses: actions/checkout@v6
+            - name: Connexion au registre
+              env:
+                TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                GH_USER: ${{ github.actor }}
+              run: echo "$TOKEN" | docker login ghcr.io -u "$GH_USER" --password-stdin
+            - name: Mise à jour du service
+              env:
+                IMAGE: ${{ needs.build.outputs.image }}
+                IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
+              run: |
+                docker compose -f compose.staging.yml pull
+                docker compose -f compose.staging.yml up -d --remove-orphans
+            - name: Test de fumée
+              run: |
+                for _ in $(seq 1 15); do
+                curl -fsS http://localhost:8081/health > health.json && break
+                sleep 2
+                done
+                cat health.json
+                deployed=$(grep -o '"version":"[^"]*"' health.json | cut -d '"' -f 4)
+                [[ "$deployed" == "${{ needs.build.outputs.image_tag }}" ]]
