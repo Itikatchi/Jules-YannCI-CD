@@ -175,8 +175,8 @@ jobs:
                 IMAGE: ${{ needs.build.outputs.image }}
                 IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
               run: |
-                docker compose -f compose.staging.yml pull
-                docker compose -f compose.staging.yml up -d --remove-orphans
+                docker compose -f compose.production.yml pull
+                docker compose -f compose.production.yml up -d --remove-orphans
             - name: Test de fumée
               run: |
                 for _ in $(seq 1 15); do
